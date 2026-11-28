@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { MAX_BODY_BYTES } from '../src/fetch.js';
+import { readInput } from '../src/input.js';
 import { run } from '../src/run.js';
 
 const ORIGIN = 'https://example.org';
@@ -105,6 +106,31 @@ test('includes image, video, news, and hreflang extension data when requested', 
     assert.deepEqual(rows[0].news, [{ title: 'Sample & news', publicationDate: '2026-11-21T00:00:00.000Z' }]);
     assert.deepEqual(rows[0].alternates, [{ href: ORIGIN + '/ja/docs/new?a=1&b=2', hreflang: 'ja' }]);
     assert.deepEqual(rows[1].images, []);
+});
+
+test('redacts raw and escaped emails from saved URLs and sitemap failures', async () => {
+    const sitemap = ORIGIN + '/sitemap.xml?owner=desk%2540example.org';
+    const failed = ORIGIN + '/failed.xml?owner=desk%40example.org';
+    const item = ORIGIN + '/page%2Fdetails?owner=one@example.org';
+    const image = ORIGIN + '/media/%C3%A9quipe%40example.org.png?contact=o%27hara%40example.net';
+    const alternate = ORIGIN + '/other/%FF/desk%40example.org';
+    const { rows, summary, requests } = await exercise({
+        input: { includeExtensions: true, startUrls: [ORIGIN + '/main.xml', failed], includeGlobs: [item] },
+        routes: {
+            [ORIGIN + '/main.xml']: () => redirect(sitemap),
+            [sitemap]: '<urlset xmlns:i="http://www.google.com/schemas/sitemap-image/1.1"'
+                + ' xmlns:x="http://www.w3.org/1999/xhtml"><url><loc>' + item + '</loc>'
+                + '<i:image><i:loc>' + image + '</i:loc></i:image>'
+                + '<x:link rel="alternate" hreflang="ja" href="' + alternate + '"/></url></urlset>',
+        },
+    });
+    assert.ok(requests.includes(sitemap));
+    assert.equal(rows[0].url, ORIGIN + '/page%2Fdetails?owner=[email removed]');
+    assert.equal(rows[0].sitemap, ORIGIN + '/sitemap.xml?owner=[email removed]');
+    assert.deepEqual(rows[0].images, [ORIGIN + '/media/[email removed]?contact=[email removed]']);
+    assert.deepEqual(rows[0].alternates, [{ hreflang: 'ja', href: ORIGIN + '/other/%FF/[email removed]' }]);
+    assert.equal(summary.failures[0].sitemap, ORIGIN + '/failed.xml?owner=[email removed]');
+    assert.doesNotMatch(JSON.stringify([rows, summary]), /@|%40|%2540/i);
 });
 
 test('follows index children, deduplicates requests and skips cross-domain and disallowed sitemaps', async () => {
@@ -293,6 +319,22 @@ test('anchors globs, escapes regex punctuation, distinguishes wildcard types, an
     assert.equal(excluded.some(({ url }) => url.includes('/drafts/')), false);
 });
 
+test('bounds patterns and the URL matched by either glob list', async () => {
+    const boundary = '/a' + '**a'.repeat(10) + 'b'.repeat(168);
+    for (const key of ['includeGlobs', 'excludeGlobs']) {
+        const input = (glob) => readInput({ startUrls: [ORIGIN], [key]: [glob] });
+        assert.doesNotThrow(() => input(boundary));
+        assert.throws(() => input(boundary + 'a'), /200 characters/);
+        assert.throws(() => input('/*a' + '**a'.repeat(10)), /10 wildcards/);
+    }
+    const path = '/' + 'a'.repeat(2048 - ORIGIN.length - 1);
+    const { rows } = await exercise({
+        input: { includeGlobs: ['/a**'] },
+        routes: { [ORIGIN + '/main.xml']: urlset(path, path + 'a') },
+    });
+    assert.deepEqual(rows.map(({ url }) => url), [ORIGIN + path]);
+});
+
 test('filters lastmod inclusively and keeps missing or invalid dates unless required', async () => {
     const routes = { [ORIGIN + '/main.xml']: xml };
     const filter = { lastmodSince: '2026-11-28T00:30:00Z' };
@@ -400,6 +442,20 @@ test('prechecks charging with 1,000-row batches and cuts the last push to the re
     const unknown = await exercise({ budgetError: true });
     assert.deepEqual(unknown.pushes, []);
     assert.equal(unknown.summary.stopReason, 'runError');
+});
+
+test('an explicit zero PPE limit prevents requests and saves when the SDK reports Infinity', async (t) => {
+    const key = 'ACTOR_MAX_TOTAL_CHARGE_USD';
+    const previous = process.env[key];
+    t.after(() => {
+        if (previous === undefined) delete process.env[key];
+        else process.env[key] = previous;
+    });
+    process.env[key] = '0';
+    const { requests, pushes, summary } = await exercise({ routes: { [ORIGIN + '/main.xml']: urlset('/one') } });
+    assert.deepEqual(requests, []);
+    assert.deepEqual(pushes, []);
+    assert.equal(summary.stopReason, 'spendingLimit');
 });
 
 test('caps failure details at 200 while retaining complete counts', async () => {

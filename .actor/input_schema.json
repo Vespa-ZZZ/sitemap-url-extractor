@@ -15,18 +15,18 @@
         },
         "includeGlobs": {
             "title": "Include URL patterns",
-            "description": "Keep URLs matching any of these patterns. Patterns beginning with / match path and query. * stays within a slash boundary and ** can cross slashes.",
+            "description": "Keep URLs matching any pattern. Each pattern allows up to 200 characters and 10 wildcards. Patterns beginning with / match path and query. * stays within a slash boundary and ** can cross slashes. URLs over 2,048 characters are skipped.",
             "type": "array",
             "editor": "stringList",
-            "items": { "type": "string", "minLength": 1 },
+            "items": { "type": "string", "minLength": 1, "maxLength": 200 },
             "maxItems": 20
         },
         "excludeGlobs": {
             "title": "Exclude URL patterns",
-            "description": "Drop URLs matching any of these patterns. Exclusions take precedence.",
+            "description": "Drop URLs matching any pattern. Each pattern allows up to 200 characters and 10 wildcards. Exclusions take precedence.",
             "type": "array",
             "editor": "stringList",
-            "items": { "type": "string", "minLength": 1 },
+            "items": { "type": "string", "minLength": 1, "maxLength": 200 },
             "maxItems": 20
         },
         "lastmodSince": {

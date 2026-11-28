@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { makeClient, publicUrl, registrableDomain, SitemapSkip } from './fetch.js';
 import { InputError, readInput, startUrl } from './input.js';
 import { MonitorError, openMonitor, urlHash } from './monitor.js';
+import { redactUrl } from './redact.js';
 import { parseSitemap } from './sitemaps.js';
 
 const ITEM_EVENT = 'apify-default-dataset-item';
@@ -12,7 +13,11 @@ const SITEMAP_PATH = /\.(?:xml(?:\.gz)?|txt)$/i;
 
 function chargesLeft(actor) {
     const manager = actor.getChargingManager?.();
-    if (!manager || manager.getPricingInfo?.()?.isPayPerEvent === false) return Infinity;
+    const isPayPerEvent = manager?.getPricingInfo?.()?.isPayPerEvent;
+    if (!manager || isPayPerEvent === false) return Infinity;
+    // Apify SDK 3.8.0 treats an explicit zero limit as Infinity.
+    const maxTotalChargeUsd = process.env.ACTOR_MAX_TOTAL_CHARGE_USD?.trim();
+    if (isPayPerEvent === true && maxTotalChargeUsd && Number(maxTotalChargeUsd) === 0) return 0;
     const count = manager.calculateMaxEventChargeCountWithinLimit(ITEM_EVENT);
     if (count === Infinity) return Infinity;
     if (!Number.isFinite(count)) throw new Error('Invalid dataset budget');
@@ -28,7 +33,7 @@ function savedCount(charge, attempted) {
 
 function noteFailure(summary, site, sitemap, error) {
     if (summary.failures.length >= 200) return;
-    summary.failures.push({ site, sitemap, error: error.message.slice(0, 240) });
+    summary.failures.push({ site, sitemap: redactUrl(sitemap), error: error.message.slice(0, 240) });
 }
 
 async function processRun({ actor, client, monitor, opts, summary }) {
@@ -133,7 +138,11 @@ async function processRun({ actor, client, monitor, opts, summary }) {
                 if (seen.has(hash)) continue;
                 if (monitor) history ??= await monitor.site(site);
                 if (history?.seen.has(hash)) continue;
-                const row = { ...entry, sitemap, site };
+                const row = { ...entry, url: redactUrl(entry.url), sitemap: redactUrl(sitemap), site };
+                if (opts.includeExtensions) {
+                    row.images = entry.images.map(redactUrl);
+                    row.alternates = entry.alternates.map(({ hreflang, href }) => ({ hreflang, href: redactUrl(href) }));
+                }
                 if (opts.onlyNew) row.isNew = true;
                 const size = Buffer.byteLength(JSON.stringify(row)) + 1;
                 if (size + 2 > BATCH_BYTES) {

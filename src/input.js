@@ -48,8 +48,9 @@ function compileGlob(pattern) {
 
 function readGlobs(input, key) {
     const value = input[key] === undefined ? [] : input[key];
-    if (!Array.isArray(value) || value.length > 20 || value.some((glob) => typeof glob !== 'string' || !glob)) {
-        throw new InputError(key + ' must contain at most 20 nonempty strings.');
+    if (!Array.isArray(value) || value.length > 20 || value.some((glob) => typeof glob !== 'string' || !glob
+        || glob.length > 200 || [...glob.matchAll(/\*+/g)].length > 10)) {
+        throw new InputError(key + ' must contain at most 20 nonempty patterns, each up to 200 characters and 10 wildcards.');
     }
     return value.map((glob) => ({ path: glob.startsWith('/'), matches: compileGlob(glob) }));
 }
@@ -81,6 +82,7 @@ export function readInput(input = {}) {
     const exclude = readGlobs(input, 'excludeGlobs');
 
     function matches({ url, lastmod }) {
+        if (url.length > 2048) return false;
         if (!lastmod ? requireLastmod : Date.parse(lastmod) < timestamp) return false;
         const match = (glob) => {
             if (!glob.path) return glob.matches(url);
