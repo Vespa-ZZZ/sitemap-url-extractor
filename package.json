@@ -1,0 +1,16 @@
+{
+  "name": "sitemap-url-extractor",
+  "version": "1.0.0",
+  "description": "Extract every URL listed in a website's XML sitemaps (indexes, gzip, robots.txt discovery) with lastmod filters.",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": { "start": "node src/main.js", "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "apify": "3.8.0",
+    "fast-xml-parser": "4.5.7",
+    "tldts": "7.0.32",
+    "undici": "6.29.1"
+  }
+}

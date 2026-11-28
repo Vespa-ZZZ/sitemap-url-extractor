@@ -1,0 +1,5 @@
+https://example.org/alpha
+
+https://example.org/beta?x=1&y=2
+ftp://example.org/excluded
+https://example.org/gamma

@@ -1,0 +1,82 @@
+{
+    "title": "Sitemap URL Extractor",
+    "schemaVersion": 1,
+    "type": "object",
+    "properties": {
+        "startUrls": {
+            "title": "Websites or sitemap URLs",
+            "description": "Enter 1 to 100 public website addresses or direct .xml, .xml.gz or .txt sitemap URLs.",
+            "type": "array",
+            "editor": "stringList",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "maxItems": 100,
+            "prefill": ["example.com"]
+        },
+        "includeGlobs": {
+            "title": "Include URL patterns",
+            "description": "Keep URLs matching any of these patterns. Patterns beginning with / match path and query. * stays within a slash boundary and ** can cross slashes.",
+            "type": "array",
+            "editor": "stringList",
+            "items": { "type": "string", "minLength": 1 },
+            "maxItems": 20
+        },
+        "excludeGlobs": {
+            "title": "Exclude URL patterns",
+            "description": "Drop URLs matching any of these patterns. Exclusions take precedence.",
+            "type": "array",
+            "editor": "stringList",
+            "items": { "type": "string", "minLength": 1 },
+            "maxItems": 20
+        },
+        "lastmodSince": {
+            "title": "Last modified on or after",
+            "description": "ISO date or date-time, such as 2026-01-01. Dates are compared inclusively in UTC.",
+            "type": "string",
+            "editor": "textfield"
+        },
+        "requireLastmod": {
+            "title": "Require a valid last modified date",
+            "description": "Exclude URLs whose lastmod is missing or invalid.",
+            "type": "boolean",
+            "default": false
+        },
+        "maxUrls": {
+            "title": "Maximum saved URLs",
+            "description": "Maximum number of unique URLs to save across the run.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "default": 10000
+        },
+        "maxSitemaps": {
+            "title": "Maximum sitemap candidates",
+            "description": "Maximum number of distinct, in-scope sitemap candidates to attempt across the run, including failed requests.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+        },
+        "includeExtensions": {
+            "title": "Include sitemap extensions",
+            "description": "Include image URLs, video titles, news titles and dates, and hreflang alternates when present.",
+            "type": "boolean",
+            "default": false
+        },
+        "onlyNew": {
+            "title": "Only save new URLs",
+            "description": "Remember saved URLs per start host and state key across runs.",
+            "type": "boolean",
+            "default": false
+        },
+        "stateKey": {
+            "title": "Monitoring state key",
+            "description": "Reuse this key for a series of monitoring runs. Use letters, digits and hyphens.",
+            "type": "string",
+            "editor": "textfield",
+            "pattern": "^[a-zA-Z0-9-]{1,63}$",
+            "default": "default"
+        }
+    },
+    "required": ["startUrls"]
+}

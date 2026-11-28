@@ -1,0 +1,15 @@
+{
+    "actorSpecification": 1,
+    "name": "sitemap-url-extractor",
+    "title": "Sitemap URL Extractor",
+    "description": "Discover public sitemaps, extract their URLs and metadata, and track newly listed URLs across runs.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "defaultMemoryMbytes": 1024,
+    "dockerfile": "../Dockerfile",
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    }
+}

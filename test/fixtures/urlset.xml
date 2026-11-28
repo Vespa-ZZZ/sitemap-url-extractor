@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<s:urlset xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9"
+          xmlns:picture="http://www.google.com/schemas/sitemap-image/1.1"
+          xmlns:clip="http://www.google.com/schemas/sitemap-video/1.1"
+          xmlns:n="http://www.google.com/schemas/sitemap-news/0.9"
+          xmlns:link="http://www.w3.org/1999/xhtml">
+    <s:url>
+        <s:loc> https://example.org/docs/new?a=1&amp;b=2 </s:loc>
+        <s:lastmod>2026-11-28T09:30+09:00</s:lastmod>
+        <s:changefreq>weekly</s:changefreq>
+        <s:priority>0.8</s:priority>
+        <picture:image><picture:loc>https://example.net/image.png</picture:loc></picture:image>
+        <clip:video><clip:title><![CDATA[Sample &amp; title]]></clip:title></clip:video>
+        <n:news><n:title>Sample &amp; news</n:title><n:publication_date>2026-11-21</n:publication_date></n:news>
+        <link:link rel="alternate" hreflang="ja" href="https://example.org/ja/docs/new?a=1&amp;b=2"/>
+    </s:url>
+    <s:url><s:loc>https://example.org/docs/nested/old</s:loc><s:lastmod>2025-07</s:lastmod></s:url>
+    <s:url><s:loc><![CDATA[https://example.org/docs/no-date?a=1&b=2]]></s:loc></s:url>
+    <s:url><s:loc>https://example.org/docs/drafts/invalid</s:loc><s:lastmod>2026-02-30</s:lastmod></s:url>
+    <s:url><s:loc>https://example.org/docs/new?a=1&amp;b=2</s:loc></s:url>
+    <s:url><s:loc>mailto:example@example.org</s:loc></s:url>
+</s:urlset>

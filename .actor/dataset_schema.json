@@ -1,0 +1,60 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "url": { "type": "string" },
+            "lastmod": { "type": ["string", "null"] },
+            "changefreq": { "type": ["string", "null"] },
+            "priority": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "sitemap": { "type": "string" },
+            "site": { "type": "string" },
+            "images": { "type": "array", "items": { "type": "string" } },
+            "videos": { "type": "array", "items": { "type": "string" } },
+            "news": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "title": { "type": ["string", "null"] },
+                        "publicationDate": { "type": ["string", "null"] }
+                    },
+                    "required": ["title", "publicationDate"]
+                }
+            },
+            "alternates": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "href": { "type": "string" },
+                        "hreflang": { "type": "string" }
+                    },
+                    "required": ["href", "hreflang"]
+                }
+            },
+            "isNew": { "type": "boolean" }
+        },
+        "required": ["url", "lastmod", "changefreq", "priority", "sitemap", "site"]
+    },
+    "views": {
+        "overview": {
+            "title": "Sitemap URLs",
+            "transformation": {
+                "fields": ["url", "lastmod", "changefreq", "priority", "sitemap", "site", "isNew"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "url": { "label": "URL", "format": "link" },
+                    "lastmod": { "label": "Last modified", "format": "date" },
+                    "changefreq": { "label": "Change frequency" },
+                    "priority": { "label": "Priority" },
+                    "sitemap": { "label": "Sitemap", "format": "link" },
+                    "site": { "label": "Start host" },
+                    "isNew": { "label": "New", "format": "boolean" }
+                }
+            }
+        }
+    }
+}
